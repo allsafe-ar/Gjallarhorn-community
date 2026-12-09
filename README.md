@@ -112,6 +112,10 @@ Gjallarhorn Community includes:
 - **Cases**: full lifecycle (open → investigating → resolved → closed), notes, observables, attachments
 - **Timeline**: unified chronological log of all system events (IOCs, analyses, alerts, cases)
 
+### Field scripts
+- AllSafe-branded tools the team takes to the customer's machine and runs there: **Windows support** (diagnostics, maintenance, repair) and **Windows and Linux hardening** (27 and 37 controls - audit, simulate, apply and roll back, with a backup of every value before it changes)
+- Gjallarhorn does not run them or connect to the machine: it ships each as a server-built ZIP with its SHA-256 for verification, and every download is recorded in the audit log
+
 ### Security & Auth
 
 Security is a first-class feature here - the same hardening baseline as the commercial AllSafe suite:
@@ -141,6 +145,7 @@ Some capabilities are shared at the base and **deepened** in Pro. The clearest e
 | Static file analysis | ✅ | ✅ |
 | Email forensics | ✅ | ✅ |
 | Cases & timeline | ✅ | ✅ |
+| Field scripts (Windows support · Windows/Linux hardening) | ✅ | ✅ |
 | Detection rule **generation** (KQL / SPL / SIGMA / YARA) | ✅ | ✅ |
 | STIX 2.1 export | ✅ | ✅ |
 | **Asset inventory & availability monitoring** (own ICMP/TCP/HTTP checks, states, history) | ✅ | ✅ |

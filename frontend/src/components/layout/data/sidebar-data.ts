@@ -7,6 +7,7 @@ import {
   Search,
   FileSearch,
   Mail,
+  SquareTerminal,
   AlertTriangle,
   Clock,
   Bot,
@@ -55,6 +56,7 @@ export const sidebarData: SidebarData = {
         { title: 'nav.files', url: '/herramientas/archivos', icon: FileSearch },
         { title: 'nav.sandbox', url: '/herramientas/sandbox', icon: Boxes },
         { title: 'nav.email', url: '/herramientas/email',    icon: Mail },
+        { title: 'nav.scripts', url: '/herramientas/scripts', icon: SquareTerminal },
       ],
     },
     {

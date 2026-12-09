@@ -17,6 +17,7 @@ const rateLimit = require("express-rate-limit");
 const mysql    = require("mysql2/promise");
 const { v4: uuidv4 } = require("uuid");
 const inventarioCommunity = require("./inventario-community");
+const scriptsCampo = require("./scripts-campo");
 const sandbox      = require("./sandbox");
 const monitoreo    = require("./monitoreo");
 const https    = require("https");
@@ -2563,6 +2564,7 @@ function conPuertos(a) {
 
 // Inventario único de activos (el mismo módulo que Gjallarhorn Pro y Skuld): vive en inventario/.
 inventarioCommunity.montar(app, { auth, adminOnly, auditLog, qRow, qRows, qRun, uuidv4 });
+scriptsCampo.montar(app, { auth, auditLog });
 
 app.get("/api/monitoreo/activos", auth, async (req, res) => {
   // Filtros. Se arman acá y no en el frontend para que la pantalla siga andando con

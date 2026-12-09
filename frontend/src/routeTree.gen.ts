@@ -29,6 +29,7 @@ import { Route as AuthenticatedHerramientasArchivosRouteImport } from './routes/
 import { Route as AuthenticatedHerramientasEmailRouteImport } from './routes/_authenticated/herramientas/email'
 import { Route as AuthenticatedHerramientasIocRouteImport } from './routes/_authenticated/herramientas/ioc'
 import { Route as AuthenticatedHerramientasSandboxRouteImport } from './routes/_authenticated/herramientas/sandbox'
+import { Route as AuthenticatedHerramientasScriptsRouteImport } from './routes/_authenticated/herramientas/scripts'
 import { Route as AuthenticatedIaIndexRouteImport } from './routes/_authenticated/ia/index'
 import { Route as AuthenticatedIncidentesCasosRouteImport } from './routes/_authenticated/incidentes/casos'
 import { Route as AuthenticatedIncidentesTimelineRouteImport } from './routes/_authenticated/incidentes/timeline'
@@ -154,6 +155,12 @@ const AuthenticatedHerramientasSandboxRoute =
     path: '/herramientas/sandbox',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedHerramientasScriptsRoute =
+  AuthenticatedHerramientasScriptsRouteImport.update({
+    id: '/herramientas/scripts',
+    path: '/herramientas/scripts',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedIaIndexRoute = AuthenticatedIaIndexRouteImport.update({
   id: '/ia/',
   path: '/ia/',
@@ -258,6 +265,7 @@ export interface FileRoutesByFullPath {
   '/herramientas/email': typeof AuthenticatedHerramientasEmailRoute
   '/herramientas/ioc': typeof AuthenticatedHerramientasIocRoute
   '/herramientas/sandbox': typeof AuthenticatedHerramientasSandboxRoute
+  '/herramientas/scripts': typeof AuthenticatedHerramientasScriptsRoute
   '/incidentes/casos': typeof AuthenticatedIncidentesCasosRoute
   '/incidentes/timeline': typeof AuthenticatedIncidentesTimelineRoute
   '/inteligencia/apis': typeof AuthenticatedInteligenciaApisRoute
@@ -294,6 +302,7 @@ export interface FileRoutesByTo {
   '/herramientas/email': typeof AuthenticatedHerramientasEmailRoute
   '/herramientas/ioc': typeof AuthenticatedHerramientasIocRoute
   '/herramientas/sandbox': typeof AuthenticatedHerramientasSandboxRoute
+  '/herramientas/scripts': typeof AuthenticatedHerramientasScriptsRoute
   '/incidentes/casos': typeof AuthenticatedIncidentesCasosRoute
   '/incidentes/timeline': typeof AuthenticatedIncidentesTimelineRoute
   '/inteligencia/apis': typeof AuthenticatedInteligenciaApisRoute
@@ -332,6 +341,7 @@ export interface FileRoutesById {
   '/_authenticated/herramientas/email': typeof AuthenticatedHerramientasEmailRoute
   '/_authenticated/herramientas/ioc': typeof AuthenticatedHerramientasIocRoute
   '/_authenticated/herramientas/sandbox': typeof AuthenticatedHerramientasSandboxRoute
+  '/_authenticated/herramientas/scripts': typeof AuthenticatedHerramientasScriptsRoute
   '/_authenticated/incidentes/casos': typeof AuthenticatedIncidentesCasosRoute
   '/_authenticated/incidentes/timeline': typeof AuthenticatedIncidentesTimelineRoute
   '/_authenticated/inteligencia/apis': typeof AuthenticatedInteligenciaApisRoute
@@ -370,6 +380,7 @@ export interface FileRouteTypes {
     | '/herramientas/email'
     | '/herramientas/ioc'
     | '/herramientas/sandbox'
+    | '/herramientas/scripts'
     | '/incidentes/casos'
     | '/incidentes/timeline'
     | '/inteligencia/apis'
@@ -406,6 +417,7 @@ export interface FileRouteTypes {
     | '/herramientas/email'
     | '/herramientas/ioc'
     | '/herramientas/sandbox'
+    | '/herramientas/scripts'
     | '/incidentes/casos'
     | '/incidentes/timeline'
     | '/inteligencia/apis'
@@ -443,6 +455,7 @@ export interface FileRouteTypes {
     | '/_authenticated/herramientas/email'
     | '/_authenticated/herramientas/ioc'
     | '/_authenticated/herramientas/sandbox'
+    | '/_authenticated/herramientas/scripts'
     | '/_authenticated/incidentes/casos'
     | '/_authenticated/incidentes/timeline'
     | '/_authenticated/inteligencia/apis'
@@ -615,6 +628,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHerramientasSandboxRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/herramientas/scripts': {
+      id: '/_authenticated/herramientas/scripts'
+      path: '/herramientas/scripts'
+      fullPath: '/herramientas/scripts'
+      preLoaderRoute: typeof AuthenticatedHerramientasScriptsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ia/': {
       id: '/_authenticated/ia/'
       path: '/ia'
@@ -734,6 +754,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHerramientasEmailRoute: typeof AuthenticatedHerramientasEmailRoute
   AuthenticatedHerramientasIocRoute: typeof AuthenticatedHerramientasIocRoute
   AuthenticatedHerramientasSandboxRoute: typeof AuthenticatedHerramientasSandboxRoute
+  AuthenticatedHerramientasScriptsRoute: typeof AuthenticatedHerramientasScriptsRoute
   AuthenticatedIncidentesCasosRoute: typeof AuthenticatedIncidentesCasosRoute
   AuthenticatedIncidentesTimelineRoute: typeof AuthenticatedIncidentesTimelineRoute
   AuthenticatedInteligenciaApisRoute: typeof AuthenticatedInteligenciaApisRoute
@@ -765,6 +786,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHerramientasEmailRoute: AuthenticatedHerramientasEmailRoute,
   AuthenticatedHerramientasIocRoute: AuthenticatedHerramientasIocRoute,
   AuthenticatedHerramientasSandboxRoute: AuthenticatedHerramientasSandboxRoute,
+  AuthenticatedHerramientasScriptsRoute: AuthenticatedHerramientasScriptsRoute,
   AuthenticatedIncidentesCasosRoute: AuthenticatedIncidentesCasosRoute,
   AuthenticatedIncidentesTimelineRoute: AuthenticatedIncidentesTimelineRoute,
   AuthenticatedInteligenciaApisRoute: AuthenticatedInteligenciaApisRoute,

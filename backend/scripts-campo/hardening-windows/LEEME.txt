@@ -1,0 +1,145 @@
+﻿AllSafe Security Solutions · Gjallarhorn
+Hardening de Windows: auditoría y endurecimiento con vuelta atrás
+Versión 1.0.0
+==========================================================================
+
+QUÉ ES
+Un script de PowerShell que revisa 27 controles de seguridad de Windows
+(firewall, SMB, credenciales, UAC, Defender, auditoría, cuentas, servicios,
+actualizaciones, BitLocker y Secure Boot) y, si se pide, corrige los que
+no cumplen guardando antes cada valor para poder volver atrás.
+
+Nada se aplica sin confirmación. Por defecto solo audita.
+
+ARCHIVOS
+  Gjallarhorn-Hardening.ps1   El script (Windows PowerShell 5.1).
+  Iniciar.bat                 Lanzador: pide permisos de administrador y
+                              abre el menú. No cambia la política de
+                              ejecución del equipo (Bypass solo para ese
+                              proceso).
+  LEEME.txt                   Este archivo.
+
+REQUISITOS
+  Windows 10 / 11 o Windows Server 2016 en adelante, con Windows
+  PowerShell 5.1. Cuenta con permisos de administrador.
+  Si una GPO fija la política de ejecución en AllSigned, el script no
+  corre hasta firmarlo.
+
+USO RÁPIDO
+  Doble clic en Iniciar.bat. Aparece el menú:
+    1. Auditar (no cambia nada)
+    2. Simular (muestra qué cambiaría, no cambia nada)
+    3. Aplicar todos los de riesgo bajo
+    4. Aplicar uno por uno, con confirmación
+    5. Restaurar desde un respaldo
+    6. Salir
+
+  Orden recomendado en un equipo de cliente: 1, después 2, revisar el
+  informe con el cliente, recién ahí 3 o 4.
+
+USO POR LÍNEA DE COMANDOS (PowerShell como administrador)
+  .\Gjallarhorn-Hardening.ps1 -Modo Auditar
+  .\Gjallarhorn-Hardening.ps1 -Modo Simular
+  .\Gjallarhorn-Hardening.ps1 -Modo Aplicar
+      Sin -Controles aplica solo los de riesgo Bajo, con una confirmación.
+  .\Gjallarhorn-Hardening.ps1 -Modo Aplicar -Controles WH-04,WH-06,WH-09
+      Los de riesgo Bajo se confirman juntos; los de riesgo Medio o Alto
+      se muestran y se confirman de a uno.
+  .\Gjallarhorn-Hardening.ps1 -Modo Restaurar -Respaldo "C:\ProgramData\AllSafe\Gjallarhorn\hardening\2026-12-07_101500"
+  -Salida <carpeta> cambia la carpeta base donde se guardan las corridas.
+  -Controles acepta también números: -Controles 4,6,9
+
+  Si el equipo tiene la política de ejecución restringida, anteponer:
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\Gjallarhorn-Hardening.ps1 ...
+
+QUÉ DEJA CADA CORRIDA
+  %ProgramData%\AllSafe\Gjallarhorn\hardening\<aaaa-mm-dd_hhmmss>\
+    registro.log       Todo lo que se leyó y se hizo.
+    respaldo.json      Solo en Aplicar: el valor exacto anterior de cada
+                       cambio, incluido "no existía". Se escribe antes de
+                       cada cambio; si no se puede escribir, el cambio no
+                       se hace.
+    informe.csv        Tabla por control (separador según la configuración
+                       regional, para abrir directo en Excel).
+    informe.html       Informe autocontenido con el puntaje de cumplimiento
+                       y el estado de cada control. Se abre sin internet.
+    restauracion.csv   Solo en Restaurar: resultado de cada valor.
+
+  La carpeta base queda con permisos solo para Administradores y SYSTEM,
+  para que nadie pueda alterar un respaldo y usarlo al restaurar. Además,
+  Restaurar solo acepta las rutas de registro, servicios y opciones que
+  maneja este script.
+
+PUNTAJE
+  Controles que cumplen sobre los evaluados (cumple, no cumple y error).
+  Los que no aplican no cuentan.
+
+VOLVER ATRÁS
+  Menú opción 5, o -Modo Restaurar -Respaldo <carpeta de la corrida>.
+  Restaura en orden inverso: vuelve cada valor al anterior y borra lo que
+  no existía (y las claves de registro que el script creó, si quedaron
+  vacías). Deja restaurado.txt en la carpeta del respaldo.
+  Excepciones:
+  - WH-07 en Windows anterior a 11 22H2 con Secure Boot: la protección de
+    LSA queda en una variable UEFI y borrar el registro no la apaga.
+  - WH-14: se reinstala desde los archivos locales; si Windows los quitó,
+    no se puede (el script nunca descarga nada).
+  - WH-17: achicar un registro de eventos que ya creció puede fallar; se
+    deja como está, nunca se vacía.
+  - SMB, NetBIOS, LSA y UAC toman el valor restaurado al reiniciar.
+
+QUÉ NO HACE NUNCA
+  - No descarga nada, no sale a internet, no envía telemetría.
+  - No borra ni vacía registros de eventos.
+  - No reinicia el equipo (avisa cuando hace falta).
+  - No apaga RDP. Si hay una sesión RDP o WinRM en uso, no activa el
+    firewall salvo que exista una regla de entrada que la permita.
+  - No deshabilita la cuenta con la que se ejecuta.
+  - No toca la política de ejecución del equipo.
+
+EQUIPOS EN DOMINIO
+  El script avisa si el equipo está unido a un dominio: una GPO puede
+  pisar lo local en el próximo refresco. Lo que se corrija conviene
+  llevarlo a la GPO. En controladores de dominio, Invitado y la política
+  de contraseñas no aplican (se gestionan en el dominio).
+
+CONTROLES
+  Id     Control                                          Riesgo   Revertible
+  WH-01  Firewall activo en todos los perfiles            Bajo(*)  Sí
+  WH-02  SMBv1 apagado (servidor y cliente)               Medio    Sí
+  WH-03  Firma SMB requerida                              Medio    Sí
+  WH-04  LLMNR apagado                                    Bajo     Sí
+  WH-05  NetBIOS sobre TCP/IP apagado                     Medio    Sí
+  WH-06  WDigest sin credenciales en claro                Bajo     Sí
+  WH-07  Protección de LSA (RunAsPPL)                     Medio    Sí(**)
+  WH-08  No guardar el hash LM                            Bajo     Sí
+  WH-09  Solo NTLMv2 (LmCompatibilityLevel 5)             Alto     Sí
+  WH-10  UAC activo y en escritorio seguro                Bajo     Sí
+  WH-11  Defender con protección en tiempo real           Bajo     Sí
+  WH-12  Defender bloquea PUA                             Bajo     Sí
+  WH-13  Registro de bloques de script y módulos          Bajo     Sí
+  WH-14  PowerShell 2.0 quitado                           Medio    Sí
+  WH-15  Política de auditoría avanzada                   Bajo     Sí
+  WH-16  Línea de comandos en el evento 4688              Bajo     Sí
+  WH-17  Tamaño mínimo de los registros de eventos        Bajo     Sí
+  WH-18  Cuenta Invitado deshabilitada                    Bajo     Sí
+  WH-19  AutoRun y AutoPlay apagados                      Bajo     Sí
+  WH-20  RDP con NLA                                      Bajo     Sí
+  WH-21  Enumeración anónima restringida                  Bajo(*)  Sí
+  WH-22  Registro remoto deshabilitado                    Bajo(*)  Sí
+  WH-23  Cola de impresión apagada (Server sin rol)       Medio    Sí
+  WH-24  Política de contraseñas y bloqueo                Medio    Sí
+  WH-25  Actualizaciones al día (30 días)                 Solo auditoría
+  WH-26  BitLocker en la unidad del sistema               Solo auditoría
+  WH-27  Secure Boot                                      Solo auditoría
+  (*)  Pasa a Medio en Windows Server (WH-01, WH-22) o en un controlador
+       de dominio (WH-21).
+  (**) Ver excepciones en VOLVER ATRÁS.
+
+  El riesgo y qué puede romper cada control se ven en el modo Simular, en
+  "Aplicar uno por uno" y en el informe HTML (pasando el mouse por el
+  riesgo).
+
+VALORES DE REFERENCIA
+  Líneas base públicas de seguridad de la industria para Windows, ajustados
+  con criterio para equipos de clientes en producción.

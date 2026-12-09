@@ -1,0 +1,46 @@
+﻿AllSafe Security Solutions · Gjallarhorn
+Soporte técnico de Windows: diagnóstico, mantenimiento y reparación
+Versión 1.0.0
+
+QUÉ ES
+Herramienta de consola para el equipo de soporte: muestra el estado del equipo, limpia temporales,
+repara Windows (SFC, DISM, Windows Update, servicios, red) y genera un informe HTML del equipo.
+No descarga nada, no instala nada y no envía datos fuera del equipo.
+
+CÓMO SE USA
+1. Copiar la carpeta completa al equipo (Iniciar.bat, Gjallarhorn-Soporte.ps1 y Modulos).
+2. Clic derecho en Iniciar.bat > Ejecutar como administrador.
+3. Elegir las opciones por número. Todo lo que borra o cambia algo pide confirmación antes.
+La política de ejecución de PowerShell se salta solo para esta ventana; la del equipo no cambia.
+
+MENÚS
+1 Información del sistema: equipo, hardware, red, discos, servicios críticos, software y parches.
+2 Limpieza y mantenimiento: temporales de Windows y del usuario, caché de miniaturas, Papelera,
+  caché de navegadores, optimización de unidades (TRIM en SSD, desfragmentación en HDD),
+  liberador de espacio y limpieza rápida.
+3 Reparación: SFC, DISM, Windows Update, servicios detenidos, caché de red, valores
+  predeterminados (exporta el firewall antes) y revisión de disco en el próximo arranque.
+4 Red: información, reinicio de adaptadores, conectividad, reparación de la pila de red,
+  estadísticas, puertos locales, DNS, conexiones activas y ajustes TCP.
+5 Diagnóstico: rendimiento, eventos críticos de las últimas 24 horas, discos, memoria, servicios
+  problemáticos, arranque e informe HTML.
+6 Registro de actividad.
+
+DÓNDE QUEDA EL REGISTRO
+%ProgramData%\AllSafe\Gjallarhorn\soporte\soporte.log (con fecha, usuario y acción).
+Ahí también se guardan por defecto los informes HTML y la copia del firewall.
+
+LO QUE LA HERRAMIENTA NO HACE, A PROPÓSITO
+- No borra registros de eventos, Prefetch, Recientes ni Historial: son evidencia en un incidente.
+- No cambia los servidores DNS de los adaptadores: en una red con dominio tienen que quedar los
+  de la empresa.
+- No reinicia el equipo por su cuenta.
+
+ANTES DE USARLA
+- Las opciones de red (reinicio de adaptadores, reparación de la pila, caché de red) cortan una
+  sesión remota y el reseteo de TCP/IP borra las IP fijas. Anotar la configuración antes.
+- "Restaurar configuraciones predeterminadas" lleva el firewall a fábrica. La copia de las reglas
+  queda en la carpeta del registro y se vuelve con: netsh advfirewall import <archivo.wfw>
+
+REQUISITOS
+Windows 10/11 o Windows Server 2016 o posterior, Windows PowerShell 5.1, permisos de administrador.

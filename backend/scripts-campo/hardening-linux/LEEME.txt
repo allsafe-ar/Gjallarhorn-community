@@ -1,0 +1,144 @@
+AllSafe Security Solutions · Gjallarhorn
+Hardening de Linux: auditoría y endurecimiento con vuelta atrás
+Versión 1.0.0
+
+QUÉ ES
+Un solo script de bash (gjallarhorn-hardening.sh) que revisa 37 controles de seguridad de un
+servidor Linux, arma un informe con puntaje y, si se le pide, aplica los que no se cumplen.
+Todo lo que cambia se respalda antes y se puede volver atrás con un comando.
+No descarga nada, no sale a internet, no envía datos, no instala paquetes y no borra registros.
+
+DISTRIBUCIONES
+Debian y Ubuntu, RHEL, Rocky, Alma y derivadas (se detecta por /etc/os-release).
+Lo que no corresponde a la distribución queda como "No aplica". Necesita bash 4 o posterior.
+
+CÓMO SE USA
+Copiar el archivo al servidor y darle permiso de ejecución (chmod +x gjallarhorn-hardening.sh).
+
+  ./gjallarhorn-hardening.sh                      menú (si hay terminal) o auditoría
+  ./gjallarhorn-hardening.sh auditar              solo lee; puede correr sin root
+  sudo ./gjallarhorn-hardening.sh auditar         auditoría completa
+  sudo ./gjallarhorn-hardening.sh simular         muestra qué haría aplicar, sin tocar nada
+  sudo ./gjallarhorn-hardening.sh aplicar         aplica los de riesgo bajo, con confirmación
+  sudo ./gjallarhorn-hardening.sh aplicar --controles LH-19
+                                                  aplica un control puntual (también de riesgo
+                                                  medio o alto), con confirmación
+  sudo ./gjallarhorn-hardening.sh restaurar /var/backups/allsafe-gjallarhorn/hardening/<fecha>
+
+Opciones:
+  --controles LH-01,LH-05   limita la corrida a esos controles
+  --salida <carpeta>        carpeta base de las corridas (adentro se crea una por fecha)
+  --si                      confirma solo; sin terminal es obligatorio para aplicar o restaurar
+
+MENÚ
+1 Auditar. 2 Simular. 3 Aplicar los de riesgo bajo. 4 Aplicar uno por uno: muestra cada control,
+qué haría y su riesgo, y pregunta s/n. 5 Restaurar una corrida anterior. 6 Salir.
+
+ORDEN RECOMENDADO
+1. Auditar con sudo y leer el informe HTML.
+2. Simular y revisar qué cambiaría.
+3. Tener una consola de respaldo (la del proveedor o una segunda sesión SSH abierta).
+4. Aplicar los de riesgo bajo. Después, los de riesgo medio o alto de a uno.
+5. Probar el ingreso por SSH desde otra terminal antes de cerrar la sesión actual.
+Primero en una VM de prueba igual a producción; después en el servidor del cliente.
+
+QUÉ DEJA CADA CORRIDA
+Con root: /var/backups/allsafe-gjallarhorn/hardening/<aaaa-mm-dd_hhmmss>/
+Sin root: ~/.local/share/allsafe-gjallarhorn/hardening/<aaaa-mm-dd_hhmmss>/
+  registro.log    todo lo que se leyó y se hizo, con hora
+  informe.html    informe autocontenido (se abre sin internet), con puntaje y tabla
+  informe.csv     el mismo resultado separado por punto y coma
+  manifiesto      solo al aplicar: cada archivo tocado (con permisos y dueño, o "no existía"),
+                  cada cambio de permisos y el valor anterior de cada sysctl
+  respaldo/       solo al aplicar: copia de cada archivo antes de tocarlo
+La carpeta queda solo para root (700). Restaurar copia antes el estado del momento en
+pre-restauracion_<fecha>/ y deja su propio registro.
+
+DÓNDE ESCRIBE AL APLICAR
+  /etc/sysctl.d/90-allsafe-gjallarhorn.conf               todos los sysctl
+  /etc/modprobe.d/allsafe-gjallarhorn.conf                módulos deshabilitados
+  /etc/ssh/sshd_config.d/90-allsafe-gjallarhorn.conf      SSH, si sshd_config lo incluye
+  /etc/ssh/sshd_config                                    SSH, si no hay drop-in (con respaldo)
+  /etc/security/limits.d/90-allsafe-gjallarhorn.conf      límite de core dumps
+  /etc/login.defs                                         umask y vencimiento de contraseñas
+  permisos de /etc/shadow, /etc/gshadow, /etc/passwd, /etc/group, /etc/crontab y /etc/cron.*
+Si otro archivo pisaría un valor (en OpenSSH gana el primero que se lee; en sysctl, el último),
+la línea que molesta se comenta con la marca "AllSafe Gjallarhorn (desactivada)", con respaldo.
+
+ESTADOS DEL INFORME
+Cumple, No cumple, No aplica, Error (no se pudo leer, por ejemplo sin root) e Informativo
+(ip_forward con contenedores y servicios en escucha). El puntaje cuenta solo Cumple y No cumple.
+
+PROTECCIONES
+- Auditar y simular no cambian nada.
+- Aplicar exige root y confirma antes. Los controles de riesgo medio o alto nunca entran en
+  "aplicar todos": van uno por uno o nombrados en --controles, y piden su propia confirmación.
+- Cada control es una transacción: si falla, o si queda distinto de lo esperado, se vuelve
+  atrás solo y sigue con el resto.
+- SSH: siempre corre sshd -t antes de recargar. Si la configuración actual ya falla, no toca
+  SSH. Si la nueva falla, se vuelve atrás sola. La recarga no corta las sesiones abiertas.
+- No deshabilita la contraseña de SSH salvo que un usuario de sudo o wheel tenga un
+  authorized_keys con claves, con permisos que sshd acepte y sin AllowUsers/DenyUsers que lo
+  dejen afuera.
+- No toca el acceso de root si no hay otro administrador que pueda entrar.
+- No toca KbdInteractiveAuthentication si hay AuthenticationMethods (doble factor).
+- No deshabilita un módulo que está cargado (algo lo usa).
+- Nunca reinicia el equipo ni corta la sesión actual.
+- El firewall, /tmp, auditd, las actualizaciones automáticas, ip_forward y las cuentas solo se
+  auditan. El script no activa firewalls, no remonta particiones ni instala paquetes.
+- No corre dos aplicaciones o restauraciones a la vez.
+
+CONTROLES
+Id     Control                                          Riesgo          Revertible
+LH-01  Filtrado de ruta inversa (rp_filter)             medio           sí
+LH-02  No aceptar redirecciones ICMP                    bajo            sí
+LH-03  No enviar redirecciones ICMP                     bajo            sí
+LH-04  No aceptar enrutamiento de origen                bajo            sí
+LH-05  SYN cookies                                      bajo            sí
+LH-06  Registrar paquetes marcianos                     bajo            sí
+LH-07  Ignorar ICMP a broadcast y respuestas erróneas   bajo            sí
+LH-08  Reenvío de paquetes (ip_forward)                 solo auditoría
+LH-09  Ocultar punteros del kernel                      bajo            sí
+LH-10  Restringir dmesg                                 bajo            sí
+LH-11  Restringir ptrace (Yama)                         medio           sí
+LH-12  Aleatorización de memoria (ASLR)                 bajo            sí
+LH-13  Protección de enlaces duros y simbólicos         bajo            sí
+LH-14  Volcados de memoria limitados                    bajo            sí
+LH-15  Sistemas de archivos poco usados                 bajo            sí
+LH-16  Almacenamiento USB                               medio           sí
+LH-17  Protocolos de red poco usados                    bajo            sí
+LH-18  SSH: acceso de root                              medio           sí
+LH-19  SSH: ingreso con contraseña                      alto            sí
+LH-20  SSH: intentos por conexión                       bajo            sí
+LH-21  SSH: reenvío X11                                 bajo            sí
+LH-22  SSH: contraseñas vacías                          bajo            sí
+LH-23  SSH: tiempo para autenticarse                    bajo            sí
+LH-24  SSH: detección de sesiones muertas               bajo            sí
+LH-25  Permisos de /etc/shadow y /etc/gshadow           bajo            sí
+LH-26  Permisos de /etc/passwd y /etc/group             bajo            sí
+LH-27  Permisos de cron                                 bajo            sí
+LH-28  umask por defecto                                medio           sí
+LH-29  Vencimiento de contraseñas                       medio           sí
+LH-30  /tmp separado con nodev, nosuid y noexec         solo auditoría
+LH-31  auditd instalado y activo                        solo auditoría
+LH-32  Actualizaciones automáticas de seguridad         solo auditoría
+LH-33  Firewall activo                                  solo auditoría
+LH-34  Cuentas con UID 0 además de root                 solo auditoría
+LH-35  Cuentas sin contraseña                           solo auditoría
+LH-36  Carpetas con escritura para todos sin sticky     solo auditoría
+LH-37  Servicios en escucha                             solo auditoría (no suma al puntaje)
+El informe HTML trae, por control, el por qué, lo esperado y qué puede romper.
+
+A TENER EN CUENTA
+- login.defs (LH-28 y LH-29) rige para las cuentas que se creen desde ahora. Las existentes
+  no cambian; el informe dice cuántas quedan afuera.
+- El límite de core dumps rige en las sesiones nuevas.
+- Sin root, SSH se lee de los archivos (sshd -T necesita root) y algunas lecturas quedan en
+  Error; el resumen lista lo que no se pudo leer.
+- Si se aplicó en varias corridas, restaurar de la más nueva a la más vieja.
+
+CÓDIGOS DE SALIDA
+0 bien · 1 error de uso o de preparación · 2 falta root · 4 algún control falló (se volvió atrás)
+
+ORIGEN
+Controles basados en líneas base públicas de seguridad de la industria.
