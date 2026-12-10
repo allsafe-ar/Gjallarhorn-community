@@ -201,6 +201,9 @@ const SUSPICIOUS_PATTERNS = {
     { name: "WMI lateral movement",       re: /WMICLASS|Win32_Process.*Create|wmic.*process/i },
     { name: "Obfuscated char array",      re: /\[char\]\s*\d+(\+\[char\]\s*\d+){3,}/i },
   ],
+  // JScript bajo Windows Script Host (no navegador): el mismo .js puede crear objetos COM, escribir
+  // en el registro, descargar y lanzar PowerShell. Antes solo se revisaban patrones de navegador y un
+  // descargador WSH salía limpio; estas reglas son las mismas que ya tenía vbscript, que WSH comparte.
   javascript: [
     { name: "eval() execution",           re: /\beval\s*\(/g },
     { name: "Obfuscated string (fromCharCode)", re: /String\.fromCharCode\s*\(/g },
@@ -209,16 +212,32 @@ const SUSPICIOUS_PATTERNS = {
     { name: "Hex encoded string",         re: /0x[0-9a-fA-F]{4,}(\s*,\s*0x[0-9a-fA-F]{2,}){5,}/g },
     { name: "Unescape encoding",          re: /\bunescape\s*\(/g },
     { name: "Base64 decode",              re: /atob\s*\(|base64_decode/i },
+    { name: "Shell execute",              re: /\.Run\b|\.Exec\b|ShellExecute/i },
+    { name: "Reg operations",             re: /RegWrite|RegRead|RegDelete/i },
+    { name: "ADODB Stream (download)",    re: /ADODB\.Stream|Scripting\.FileSystemObject|MSXML2\.XMLHTTP|WinHttp\.WinHttpRequest/i },
+    { name: "PowerShell invocation",      re: /powershell(\.exe)?[^\n]{0,120}\s-(?:e|en|enc|enco|encod|encode|encoded|encodedcommand|command)\b/i },
   ],
   vbscript: [
     { name: "WScript Shell",              re: /WScript\.Shell|CreateObject.*WScript/i },
-    { name: "Shell execute",              re: /\.Run\s*\(|ShellExecute/i },
+    // Antes exigía paréntesis (.Run(...)); la forma sin paréntesis (sh.Run c, 0, False) no se veía.
+    { name: "Shell execute",              re: /\.Run\b|\.Exec\b|ShellExecute/i },
     { name: "Chr() obfuscation",          re: /Chr\(\d+\)\s*&\s*Chr\(\d+\)/g },
     { name: "ADODB Stream (download)",    re: /ADODB\.Stream|Scripting\.FileSystemObject/i },
     { name: "Reg operations",             re: /RegWrite|RegRead|RegDelete/i },
+    { name: "PowerShell invocation",      re: /powershell(\.exe)?[^\n]{0,120}\s-(?:e|en|enc|enco|encod|encode|encoded|encodedcommand|command)\b/i },
+  ],
+  // HTA ejecuta JScript o VBScript con acceso completo a WSH: se revisa con los dos juegos.
+  hta: [
+    { name: "ActiveX shell",              re: /ActiveXObject|WScript\.Shell|CreateObject|new\s+Shell/i },
+    { name: "Shell execute",              re: /\.Run\b|\.Exec\b|ShellExecute/i },
+    { name: "Reg operations",             re: /RegWrite|RegRead|RegDelete/i },
+    { name: "ADODB Stream (download)",    re: /ADODB\.Stream|Scripting\.FileSystemObject|MSXML2\.XMLHTTP/i },
+    { name: "PowerShell invocation",      re: /powershell(\.exe)?[^\n]{0,120}\s-(?:e|en|enc|enco|encod|encode|encoded|encodedcommand|command)\b/i },
+    { name: "eval() execution",           re: /\beval\s*\(|ExecuteGlobal|\bExecute\s*\(/i },
+    { name: "Obfuscated string",          re: /String\.fromCharCode\s*\(|Chr\(\d+\)\s*&\s*Chr\(\d+\)/g },
   ],
   batch: [
-    { name: "PowerShell invocation",      re: /powershell\.exe.*-[eEcC]/i },
+    { name: "PowerShell invocation",      re: /powershell(\.exe)?\b[^\n]{0,120}-[eEcC]/i },
     { name: "Certutil decode (LOLBin)",   re: /certutil\s+-decode/i },
     { name: "BITSAdmin download",         re: /bitsadmin.*\/transfer/i },
     { name: "Variable substitution obf.", re: /%(.*?:.*?)%.*%(.*?:.*?)%/g },
@@ -250,7 +269,10 @@ function analyzeScript(content, scriptType) {
     if (re.test(content)) detections.push(p.name);
   }
 
-  const deobfuscated = scriptType === "powershell" ? deobfuscateBase64(content) : [];
+  // El PowerShell codificado (-EncodedCommand) es base64 utf16le. Antes se decodificaba solo en .ps1,
+  // pero el mismo bloque aparece lanzado desde .js, .vbs, .hta y .bat: se decodifica en todos.
+  const DECODE_TYPES = ["powershell", "javascript", "vbscript", "hta", "batch"];
+  const deobfuscated = DECODE_TYPES.includes(scriptType) ? deobfuscateBase64(content) : [];
   const strings = content.split("\n").filter(l => l.trim() && !l.trim().startsWith("#") && !l.trim().startsWith("//")).slice(0, 100);
 
   return { scriptType, detections, deobfuscated, lineCount: content.split("\n").length };
@@ -389,6 +411,15 @@ function calculateFileScore(analysis) {
   if (analysis.scriptInfo?.detections?.length > 0) {
     const c = Math.min(analysis.scriptInfo.detections.length * 10, 40);
     score += c; reasons.push(`${analysis.scriptInfo.detections.length} patrones maliciosos en script (+${c})`);
+    // Combinación clásica de descargador WSH: descargar y, además, persistir en la clave Run o lanzar
+    // PowerShell codificado. Es un patrón de malware, no de un script legítimo: pesa aparte del tope.
+    const sd = analysis.scriptInfo.detections.join(" ").toLowerCase();
+    const descarga   = /adodb stream|download|xmlhttp|winhttp|bitsadmin|certutil|webclient|invoke-webrequest/.test(sd);
+    const persiste   = /reg operations/.test(sd);
+    const psCodif    = /powershell invocation/.test(sd) || (analysis.scriptInfo.deobfuscated?.length > 0);
+    if (descarga && (persiste || psCodif)) {
+      score += 30; reasons.push("Descargador: descarga + persistencia o PowerShell codificado (+30)");
+    }
   }
   if (analysis.iocs?.onion?.length > 0) { score += 30; reasons.push(".onion IOCs (+30)"); }
   if (analysis.iocs?.btc?.length > 0)   { score += 20; reasons.push("Direcciones Bitcoin (+20)"); }

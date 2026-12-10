@@ -32,7 +32,7 @@ Gjallarhorn Community includes:
 
 - **20+ Threat Intelligence sources** (VirusTotal, Shodan, AbuseIPDB, AlienVault OTX, GreyNoise, Criminal IP, Google Safe Browsing and more) to investigate IPs, domains, URLs and hashes
 - **SOC integrations**: Wazuh, Velociraptor and OpenVAS/GVM
-- **Static file analysis**: PE executables, PowerShell/Batch/VBS scripts, Office documents, PDFs - with ransomware detection, Cobalt Strike beacon detection, and C2 framework identification
+- **Static file analysis**: PE executables, PowerShell/Batch/VBS/JScript (WSH) scripts, Office documents, PDFs - with ransomware detection, Cobalt Strike beacon detection, and C2 framework identification
 - **Dynamic sandbox**: submit a file or URL to your own sandbox (CAPEv2, Cuckoo, or cloud Triage) and see the behavior - processes, network and verdict. Restricted to `admin` (it detonates real malware)
 - **Email forensics**: SPF/DKIM/DMARC analysis, phishing detection and BEC (Business Email Compromise)
 - **Case management** with notes, linked analyses, and attachments

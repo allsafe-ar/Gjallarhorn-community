@@ -32,7 +32,7 @@ Gjallarhorn Community incluye:
 
 - **20+ fuentes de Threat Intelligence** (VirusTotal, Shodan, AbuseIPDB, AlienVault OTX, GreyNoise, Criminal IP, Google Safe Browsing y más) para investigar IPs, dominios, URLs y hashes
 - **Integraciones SOC**: Wazuh, Velociraptor y OpenVAS/GVM
-- **Análisis estático de archivos**: ejecutables PE, scripts PowerShell/Batch/VBS, documentos Office, PDFs - con detección de ransomware, Cobalt Strike beacon y frameworks C2
+- **Análisis estático de archivos**: ejecutables PE, scripts PowerShell/Batch/VBS/JScript (WSH), documentos Office, PDFs - con detección de ransomware, Cobalt Strike beacon y frameworks C2
 - **Sandbox dinámico**: enviá un archivo o URL a tu propio sandbox (CAPEv2, Cuckoo o Triage de nube) y mirá el comportamiento - procesos, red y veredicto. Restringido a `admin` (detona malware real)
 - **Forense de email**: análisis SPF/DKIM/DMARC, detección de phishing y BEC (Business Email Compromise)
 - **Gestión de casos** con notas, análisis vinculados y adjuntos

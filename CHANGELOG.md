@@ -3,6 +3,17 @@
 All notable changes to Gjallarhorn Community are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/); versioning follows [SemVer](https://semver.org/).
 
+## [2.1.0] - 10/12/2026 - Analisis estatico WSH y forense trilingue
+
+### Agregado
+- **Analisis estatico de scripts WSH**: el analisis de archivos JavaScript (.js) aplica ahora las reglas de Windows Script Host que ya tenia VBScript (Shell .Run/.Exec, RegWrite en la clave Run, ADODB.Stream/FileSystemObject/MSXML2.XMLHTTP, invocacion de PowerShell). Un descargador WSH que antes salia CLEAN ahora puntua como malicioso.
+- **PowerShell codificado (-EncodedCommand)**: se decodifica (base64 UTF-16LE) tambien en .js, .vbs, .hta y .bat, no solo en .ps1.
+- **HTA**: juego de reglas propio (ejecuta JScript/VBScript con acceso a WSH).
+- **Forense de correo trilingue**: las listas de urgencia, finanzas y confidencialidad detectan en espanol y portugues, no solo en ingles.
+
+### Corregido
+- VBScript .Run sin parentesis (sh.Run c, 0, False) no se detectaba; ahora si.
+
 ## [2.0.0] - 2026-12-10
 
 ### Added
