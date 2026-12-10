@@ -39,9 +39,10 @@ Gjallarhorn Community incluye:
 - **Generación de reglas de detección**: KQL (Sentinel/Defender), SPL (Splunk), SIGMA, YARA
 - **Exportación STIX 2.1** para compartir inteligencia en formato estándar
 - **Inventario de activos y monitoreo de disponibilidad**: se le indican los equipos que importan y los mide por su cuenta, por ping, por puerto o por respuesta web. Estado por equipo, historial de caídas y recuperaciones, latencia, panel en vivo y tablero de métricas. Anda on-premise: el servidor tiene que estar dentro de la red que mide
+- **Asistente de IA (Forseti)**: se abre desde cualquier pantalla, sabe en qué estás y hace el trabajo del SOC - consulta y trabaja los casos con los permisos de quien lo usa; cada cambio espera aprobación y queda en la auditoría, y nunca administra. **Solo IA local** (Ollama o un servidor compatible en tu red), así ninguna información de tus incidentes sale de tu infraestructura. Mínimo `qwen2.5:7b`, recomendado `qwen2.5:14b`
 - **Auth**: JWT (12h), TOTP 2FA (RFC 6238), lockout de cuenta, control de acceso por rol (`admin` / `analyst` / `viewer`)
 
-> Buscás la **evaluación de reglas** (prueba de SIGMA/YARA), **Suricata (IDS) + Shuffle (SOAR)**, el **circuito activo de correlación y respuesta** con **respuestas automáticas** (mail + feed de bloqueo de IPs), la **automatización del sandbox** (los veredictos de detonación alimentando casos y respuestas), **TheHive/Nessus**, el **reporting ejecutivo** (PDF, cobertura MITRE, SLA), el **módulo de IA** o el **SaaS multi-tenant con licencias por cliente**, o la **integración con Zabbix y GLPI** con unificación de activos entre fuentes? Están disponibles en [Gjallarhorn Pro](https://www.allsafe.com.ar).
+> Buscás la **evaluación de reglas** (prueba de SIGMA/YARA), **Suricata (IDS) + Shuffle (SOAR)**, el **circuito activo de correlación y respuesta** con **respuestas automáticas** (mail + feed de bloqueo de IPs), la **automatización del sandbox** (los veredictos de detonación alimentando casos y respuestas), **TheHive/Nessus**, el **reporting ejecutivo** (PDF, cobertura MITRE, SLA), los **proveedores de IA pagos** para el asistente con multi-clave y configuración por organización (Community corre el asistente con **solo IA local**), o el **SaaS multi-tenant con licencias por cliente**, o la **integración con Zabbix y GLPI** con unificación de activos entre fuentes? Están disponibles en [Gjallarhorn Pro](https://www.allsafe.com.ar).
 >
 > La **simulación de phishing** (email y WiFi) y la **capacitación / concientización** ahora son un producto dedicado: **Kvasir**, la plataforma de Security Awareness Training de AllSafe ([allsafe.com.ar](https://www.allsafe.com.ar)).
 
@@ -116,6 +117,13 @@ Gjallarhorn Community incluye:
 - Herramientas con la marca de AllSafe que el equipo lleva al equipo del cliente y corre ahí: **soporte de Windows** (diagnóstico, mantenimiento y reparación) y **hardening de Windows y Linux** (27 y 37 controles - auditar, simular, aplicar y restaurar, con respaldo de cada valor antes de cambiarlo)
 - Gjallarhorn no los ejecuta ni se conecta al equipo: entrega cada uno en un ZIP armado en el servidor con su SHA-256 para verificarlo, y cada descarga queda en la auditoría
 
+### Asistente de IA (Forseti)
+- **Trabaja dentro del sistema** - se abre desde cualquier pantalla (ícono del encabezado), sabe en qué pantalla está la persona y hace el trabajo: consulta y trabaja casos, investiga IOCs, revisa análisis de correo y archivos, el sandbox y el monitoreo
+- **Con los permisos de quien lo usa** - cada herramienta es la propia API del sistema llamada con la sesión de la persona: puede lo que ese perfil puede y nada más, y nunca administra (usuarios, roles, configuración, credenciales, auditoría), aunque quien lo use sea administrador
+- **Nada cambia sin aprobación** - cada escritura queda propuesta hasta que la persona la aprueba, y lo que se hizo va a la auditoría
+- **Solo IA local** - corre con Ollama o un servidor compatible con OpenAI en tu propia red; un proveedor que mandaría los datos afuera queda rechazado. Por privacidad, ninguna información de tus incidentes sale de tu infraestructura. Se configura en el `.env` (`ASISTENTE_PROVEEDOR=ollama`). Modelos recomendados: mínimo `qwen2.5:7b` (~5 GB, GPU de 8 GB), recomendado `qwen2.5:14b` (~9 GB) para mejor razonamiento multi-paso
+- Los proveedores pagos (Anthropic, OpenAI, DeepSeek, Grok, Gemini), cargar varias claves a la vez y la configuración por organización son solo de **Pro**
+
 ### Seguridad & Auth
 
 La seguridad es una característica de primer nivel - la misma base de hardening que la suite comercial de AllSafe:
@@ -168,7 +176,8 @@ Algunas capacidades están en la base y se **profundizan** en Pro. El ejemplo m�
 | **Reporting ejecutivo** (PDF, cobertura MITRE, scheduler) | ❌ | ✅ |
 | **Métricas del SOC** (SLA de casos, métricas por analista) | ❌ | ✅ |
 | **Re-chequeo programado de IOCs** · tuning de ruido del timeline | ❌ | ✅ |
-| Módulo de IA (experimental) | ❌ | ✅ |
+| **Asistente de IA (Forseti)** - hace el trabajo del SOC con tus permisos, cada cambio espera aprobación, auditado | ✅ *(solo IA local)* | ✅ |
+| Asistente de IA: **proveedores pagos** (Anthropic, OpenAI, DeepSeek, Grok, Gemini), multi-clave y config **por organización** | ❌ | ✅ |
 | **Multi-tenant / SaaS** (instancias aisladas por cliente, admin Clientes SaaS) | ❌ | ✅ |
 | **Licencias** (serial, plan, vencimiento; vencida/suspendida = solo lectura) | ❌ | ✅ |
 | **Config de integraciones y API keys de threat intel por cliente** | ❌ | ✅ |

@@ -2949,6 +2949,10 @@ app.post("/api/bug-report", auth, async (req, res) => {
   res.json({ ok: true, github: "https://github.com/allsafe-ar/Gjallarhorn-community/issues" });
 });
 
+// El asistente de IA (Forseti): SOLO IA local en Community (los datos no salen del equipo). No administra; actúa con la
+// sesión de quien lo usa. Módulo común de utiles/asistente; lo propio de Community en asistente-gjallarhorn-community.js.
+const asistente = require("./asistente-gjallarhorn-community").montar(app, { PORT, auth, qRow, qRows, qRun, auditLog });
+
 // Serve frontend SPA in production (Docker / standalone)
 const DIST = path.join(__dirname, "public");
 if (require("fs").existsSync(DIST)) {
@@ -2973,6 +2977,7 @@ async function start() {
     // ⚠️ Antes que el monitoreo: sus chequeos cuelgan de `activos`. Migra monitor_activos una sola vez.
     await inventarioCommunity.prepararEsquema({ qRow, qRows, qRun });
     await monitoreo.crearTablas(qRun);
+    await asistente.prepararEsquema();   // tablas del asistente (sesiones, mensajes, acciones)
     // El ciclo mira cada 20 segundos qué chequeo venció su intervalo. No es el intervalo de
     // los chequeos: cada uno tiene el suyo y este solo despierta a los que toca.
     setInterval(() => correrMonitoreo().catch(e => console.error("[monitor]", e.message)), 20 * 1000);

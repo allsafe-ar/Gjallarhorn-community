@@ -3,6 +3,11 @@
 All notable changes to Gjallarhorn Community are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/); versioning follows [SemVer](https://semver.org/).
 
+## [2.0.0] - 2026-12-10
+
+### Added
+- **AI assistant (Forseti)**: opens from any screen and does the SOC work (looks up and works cases, investigates IOCs, reviews email/file analysis, the sandbox and monitoring) with the permissions of whoever uses it; every write stays proposed until the person approves it and goes to the audit log, and it never does administration. **Local AI only** (Ollama or an OpenAI-compatible server on your own network): a provider that would send data off your machine is refused, so no information about your incidents leaves your infrastructure. Set it in `.env` (`ASISTENTE_PROVEEDOR=ollama`); recommended models minimum `qwen2.5:7b`, recommended `qwen2.5:14b`. Paid providers (Anthropic, OpenAI, DeepSeek, Grok, Gemini), loading several keys at once and per-organization configuration are Pro only.
+
 ## [1.7.2] - 2026-11-21
 
 ### Fixed

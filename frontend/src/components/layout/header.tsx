@@ -4,6 +4,7 @@ import { Separator } from '@/components/ui/separator'
 import { SidebarTrigger } from '@/components/ui/sidebar'
 import { ProfileDropdown } from '@/components/profile-dropdown'
 import { ThemeSwitch } from '@/components/theme-switch'
+import { BotonAsistente } from '@/components/asistente/panel-asistente'
 
 type HeaderProps = React.HTMLAttributes<HTMLElement> & {
   fixed?: boolean
@@ -43,6 +44,7 @@ export function Header({ className, fixed, children, ...props }: HeaderProps) {
         <Separator orientation='vertical' className='h-6' />
         {children}
         <div className='ml-auto flex items-center gap-1'>
+          <BotonAsistente />
           <ThemeSwitch />
           <ProfileDropdown />
         </div>
